@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gemini Exporter</title>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 250px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+      padding: 15px;
+      background-color: #f0f4f9;
+      color: #1f2328;
+    }
+    h3 {
+      margin-top: 0;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 15px;
+      background-color: #4a80e5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #3e6ac2;
+    }
+    p {
+      font-size: 13px;
+      color: #57606a;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h3>Gemini Chat Exporter</h3>
+  <p>現在開いているGeminiのチャットをMarkdownファイルとしてエクスポートします。</p>
+  <button id="exportButton">エクスポート実行</button>
+  <script src="popup.js"></script>
+</body>
+</html>
