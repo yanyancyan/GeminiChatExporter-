@@ -9,7 +9,12 @@ function extractChatContent() {
   }
 
   let markdown = `# Gemini Chat Export\n\n`;
-  markdown += `**Title:** ${document.title || "Untitled Chat"}\n`;
+  let chatTitle = (document.title || "Untitled_Chat").replace(/[\r\n]/g, '');
+  
+  // Remove " - Google Gemini" or similar suffix from title
+  chatTitle = chatTitle.replace(/\s*-\s*Google\s*Gemini\s*$/i, '');
+  
+  markdown += `**Title:** ${chatTitle}\n`;
   markdown += `**Exported on:** ${new Date().toLocaleString()}\n\n---\n\n`;
 
   turns.forEach((turn) => {
@@ -56,12 +61,12 @@ function extractChatContent() {
     }
   });
 
-  return markdown;
+  return { markdown, chatTitle };
 }
 
 
 // Function to trigger the download
-function downloadMarkdown(content) {
+function downloadMarkdown(content, chatTitle) {
   const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -71,13 +76,29 @@ function downloadMarkdown(content) {
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
-  a.download = `gemini_chat_${year}-${month}-${day}.md`;
-  
+  const hours = String(today.getHours()).padStart(2, '0');
+  const minutes = String(today.getMinutes()).padStart(2, '0');
+
+  // Clean the title for use in filename
+  let safeTitle = chatTitle
+    .trim()
+    .replace(/[\r\n\t]/g, '')
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .replace(/\s+/g, '_')
+    .replace(/[^\x20-\x7E\u0080-\uFFFF]/g, '');
+
+  // If title doesn't start with alphanumeric, prepend '1'
+  if (!/^[a-zA-Z0-9]/.test(safeTitle)) {
+    safeTitle = '1' + safeTitle;
+  }
+
+  a.download = `GeminiChat_${safeTitle}_${year}-${month}-${day}_${hours}${minutes}.md`;
+
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  
+
   // Close the popup window after the download is initiated.
   window.close();
 }
@@ -106,10 +127,10 @@ document.getElementById('exportButton').addEventListener('click', () => {
       }
       
       // Get the result from the injected script
-      const markdownContent = injectionResults[0].result;
-      
-      if (markdownContent) {
-        downloadMarkdown(markdownContent);
+      const result = injectionResults[0].result;
+
+      if (result && result.markdown) {
+        downloadMarkdown(result.markdown, result.chatTitle);
       } else {
         alert("チャット内容を取得できませんでした。ページに表示されている内容が少ないか、GeminiのUIが変更された可能性があります。");
       }
